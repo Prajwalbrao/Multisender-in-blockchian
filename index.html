@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multisender - Batch Send ETH and Tokens</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --secondary: #10b981;
+      --dark: #1e293b;
+      --darker: #0f172a;
+      --darkest: #020617;
+      --light: #f8fafc;
+      --gray: #64748b;
+      --light-gray: #334155;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    
+    body {
+      background: var(--darkest);
+      color: var(--light);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      background-color: var(--darker);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--light-gray);
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo i {
+      color: var(--secondary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      color: var(--light);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .wallet-btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
+    }
+
+    .wallet-btn:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 8px rgba(59, 130, 246, 0.3);
+    }
+
+    .wallet-btn.connected {
+      background-color: var(--secondary);
+    }
+
+    .hero {
+      padding: 6rem 0 4rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      background-color: var(--darker);
+      border-bottom: 1px solid var(--light-gray);
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 1.5rem;
+      color: var(--dark);
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--gray);
+      max-width: 700px;
+      margin: 0 auto 1.5rem;
+      line-height: 1.6;
+    }
+    
+    .feature-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.5rem;
+      margin: 0 auto 2rem;
+      padding: 0;
+      list-style: none;
+    }
+    
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.1rem;
+      color: var(--gray);
+    }
+    
+    .feature-list li i {
+      color: var(--secondary);
+    }
+    
+    .features {
+      padding: 5rem 0;
+      text-align: center;
+      background-color: var(--darkest);
+    }
+    
+    .features h2 {
+      font-size: 2.5rem;
+      margin-bottom: 3rem;
+      color: var(--dark);
+    }
+    
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+    
+    .feature-card {
+      background: var(--darker);
+      border-radius: 12px;
+      padding: 2rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: 1px solid var(--light-gray);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    }
+    
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+      border-color: rgba(59, 130, 246, 0.3);
+    }
+    
+    .feature-card i {
+      font-size: 2.5rem;
+      margin-bottom: 1.5rem;
+      color: var(--primary);
+    }
+    
+    .feature-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: var(--light);
+    }
+    
+    .feature-card p {
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    .card {
+      background-color: var(--darker);
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--light-gray);
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-title i {
+      color: var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab {
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid var(--light-gray);
+    }
+
+    .tab.active {
+      background-color: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--light-gray);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .explore-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      background-color: var(--primary);
+      color: white;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+    }
+    
+    .explore-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(59, 130, 246, 0.35);
+      background-color: var(--primary-dark);
+    }
+    
+    .explore-btn i {
+      transition: transform 0.3s;
+    }
+    
+    .explore-btn:hover i {
+      transform: translateX(5px);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background-color: var(--light-gray);
+      color: var(--dark);
+    }
+
+    .btn-secondary:hover {
+      background-color: #d1d5db;
+    }
+
+    .btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .network-badge {
+      background-color: #f0f9ff;
+      color: var(--primary);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .status {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+    }
+
+    .status.success {
+      background-color: #f0fdf4;
+      color: var(--secondary);
+      border: 1px solid #dcfce7;
+    }
+
+    .status.error {
+      background-color: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fee2e2;
+    }
+
+    .status.warning {
+      background-color: #fffbeb;
+      color: var(--warning);
+      border: 1px solid #fef3c7;
+    }
+
+    .status.info {
+      background-color: #f0f9ff;
+      color: var(--primary);
+      border: 1px solid #e0f2fe;
+    }
+
+    .help-text {
+      font-size: 0.875rem;
+      color: var(--gray);
+      margin-top: 0.5rem;
+    }
+
+    footer {
+      background-color: var(--darker);
+      padding: 2rem 0;
+      margin-top: 4rem;
+      border-top: 1px solid var(--light-gray);
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .footer-links a {
+      color: var(--light);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary);
+    }
+
+    .social-links {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .social-links a {
+      color: var(--light);
+      font-size: 1.25rem;
+      transition: color 0.2s;
+    }
+
+    .social-links a:hover {
+      color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .nav-links {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .footer-content {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  
+  <header>
+    <div class="container">
+      <nav class="navbar">
+        <div class="logo">
+          <i class="fas fa-paper-plane"></i>
+          <span>MultiSender</span>
+        </div>
+        <div class="nav-links">
+          <a href="index.html" class="active">Home</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="faq.html">FAQ</a>
+          <a href="contact.html">Contact</a>
+        </div>
+        <button id="connectWalletBtn" class="wallet-btn">
+          <i class="fas fa-wallet"></i>
+          <span>Connect Wallet</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Batch Send ETH in One Click</h1>
+      <p>MultiSender is a powerful blockchain tool that allows you to send ETH to multiple addresses in a single transaction. Save time, reduce gas fees, and simplify your crypto distribution process with our efficient batch sending solution.</p>
+      <p>Perfect for:</p>
+      <ul class="feature-list">
+        <li><i class="fas fa-check-circle"></i> Team payments</li>
+        <li><i class="fas fa-check-circle"></i> Dividend distribution</li>
+        <li><i class="fas fa-check-circle"></i> Reward distribution</li>
+        <li><i class="fas fa-check-circle"></i> Bulk transfers</li>
+      </ul>
+      <a href="dashboard.html" class="explore-btn">
+        Explore MultiSender
+        <i class="fas fa-arrow-right"></i>
+      </a>
+      <div class="network-badge">
+        <i class="fas fa-network-wired"></i>
+        <span>Hardhat Network</span>
+      </div>
+    </section>
+    
+    <section class="features">
+      <h2 style="color: var(--primary-color);">Why Use MultiSender?</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <i class="fas fa-bolt"></i>
+          <h3>Save Time</h3>
+          <p>Send to multiple addresses in one transaction instead of making individual transfers.</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-coins"></i>
+          <h3>Reduce Costs</h3>
+          <p>Pay gas fees for a single transaction instead of multiple separate transfers.</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-shield-alt"></i>
+          <h3>Secure</h3>
+          <p>Our smart contract is audited and secure, ensuring your funds are safe.</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-file-csv"></i>
+          <h3>Bulk Upload</h3>
+          <p>Upload CSV files with addresses and amounts for easy batch processing.</p>
+        </div>
+      </div>
+    </section>
+
+  <footer class="footer">
+        <div class="container">
+            <div class="footer-content" style="justify-content: center;">
+                <div class="footer-logo">
+                    <h3>MultiSender</h3>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js" type="text/javascript"></script>
+    <script src="js/wallet.js"></script>
+    <script>
+        // Connect wallet when button is clicked
+        const connectWalletBtn = document.getElementById('connectWalletBtn');
+        
+        connectWalletBtn.addEventListener('click', async () => {
+            await connectWallet();
+        });
+    </script>
+</body>
+</html>

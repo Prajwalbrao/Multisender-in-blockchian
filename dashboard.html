@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MultiSender Dashboard - Batch Token & ETH Sender</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --secondary: #10b981;
+      --dark: #1e293b;
+      --darker: #0f172a;
+      --darkest: #020617;
+      --light: #f8fafc;
+      --gray: #64748b;
+      --light-gray: #334155;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --card-bg: var(--darker);
+      --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--darkest);
+      color: var(--light);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      background-color: var(--darker);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--light-gray);
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .logo i {
+      color: var(--secondary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      color: var(--light);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .wallet-btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .wallet-btn:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .wallet-btn.connected {
+      background-color: var(--secondary);
+    }
+
+    .dashboard {
+      padding: 2rem 0;
+    }
+
+    .dashboard-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: white;
+    }
+
+    .dashboard-header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .dashboard-header p {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: var(--card-shadow);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: 1px solid var(--light-gray);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--light-gray);
+      color: var(--light);
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-title i {
+      color: var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab {
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid var(--light-gray);
+    }
+
+    .tab.active {
+      background-color: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: var(--light);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--light-gray);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+      background-color: var(--dark);
+      color: var(--light);
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background-color: var(--light-gray);
+      color: var(--dark);
+    }
+
+    .btn-secondary:hover {
+      background-color: #d1d5db;
+    }
+
+    .btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .network-badge {
+      background-color: #f0f9ff;
+      color: var(--primary);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .status {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+    }
+
+    .status.success {
+      background-color: #f0fdf4;
+      color: var(--secondary);
+      border: 1px solid #dcfce7;
+    }
+
+    .status.error {
+      background-color: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fee2e2;
+    }
+
+    .status.warning {
+      background-color: #fffbeb;
+      color: var(--warning);
+      border: 1px solid #fef3c7;
+    }
+
+    .status.info {
+      background-color: #f0f9ff;
+      color: var(--primary);
+      border: 1px solid #e0f2fe;
+    }
+
+    .help-text {
+      font-size: 0.875rem;
+      color: var(--gray);
+      margin-top: 0.5rem;
+    }
+
+    /* Input compartments */
+    .input-compartment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .input-row input {
+      flex: 1;
+    }
+
+    .input-row button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+
+    .add-row-btn {
+      background-color: var(--light-gray);
+      color: var(--dark);
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .add-row-btn:hover {
+      background-color: #d1d5db;
+    }
+
+    .csv-upload {
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 2px dashed var(--light-gray);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .csv-upload p {
+      margin-bottom: 0.5rem;
+    }
+
+    .csv-upload input {
+      display: none;
+    }
+
+    .csv-upload label {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background-color: var(--light-gray);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .csv-upload label:hover {
+      background-color: #d1d5db;
+    }
+
+    footer {
+      background-color: rgba(255, 255, 255, 0.05);
+      padding: 2rem 0;
+      margin-top: 4rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: white;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .social-links a {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1.25rem;
+      transition: color 0.2s;
+    }
+
+    .social-links a:hover {
+      color: white;
+    }
+
+    /* Particles */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background-color: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      animation: float 15s infinite linear;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh) translateX(100px);
+        opacity: 0;
+      }
+    }
+
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.5;
+      z-index: -1;
+    }
+
+    .glow-orb-1 {
+      width: 300px;
+      height: 300px;
+      background-color: rgba(59, 130, 246, 0.3);
+      top: 20%;
+      right: -100px;
+      animation: orbFloat 20s infinite alternate ease-in-out;
+    }
+
+    .glow-orb-2 {
+      width: 250px;
+      height: 250px;
+      background-color: rgba(16, 185, 129, 0.3);
+      bottom: 10%;
+      left: -50px;
+      animation: orbFloat 15s infinite alternate-reverse ease-in-out;
+    }
+
+    @keyframes orbFloat {
+      0% {
+        transform: translateY(0) translateX(0);
+      }
+      100% {
+        transform: translateY(100px) translateX(50px);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .input-compartment {
+        grid-template-columns: 1fr;
+      }
+
+      .navbar {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .nav-links {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .footer-content {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav class="navbar">
+        <a href="index.html" class="logo">
+          <i class="fas fa-paper-plane"></i>
+          <span>MultiSender</span>
+        </a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="dashboard.html" class="active">Dashboard</a>
+          <a href="faq.html">FAQ</a>
+          <a href="contact.html">Contact</a>
+        </div>
+        <button id="connectWalletBtn" class="wallet-btn">
+          <i class="fas fa-wallet"></i>
+          <span>Connect Wallet</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container dashboard">
+    <div class="dashboard-header">
+      <h1>MultiSender Dashboard</h1>
+      <p>Send ETH to multiple addresses in a single transaction</p>
+      <div class="network-badge">
+        <i class="fas fa-network-wired"></i>
+        <span>Hardhat Network</span>
+      </div>
+    </div>
+
+    <div class="dashboard-grid" style="grid-template-columns: 1fr;">
+      <!-- ETH Sender Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fab fa-ethereum"></i>
+            <span>Send ETH to Multiple Recipients</span>
+          </h2>
+          <div id="ethWalletInfo" style="display: none;">
+            <span class="network-badge">
+              <i class="fas fa-user-circle"></i>
+              <span id="ethWalletAddress">0x0000...0000</span>
+            </span>
+          </div>
+        </div>
+
+        <div id="ethForm">
+          <div class="form-group">
+            <label>Recipient Addresses and Amounts</label>
+            <div id="ethRecipientsList">
+              <div class="input-row">
+                <input type="text" placeholder="Recipient Address" class="eth-address" />
+                <input type="number" placeholder="Amount in ETH" step="0.0001" min="0" class="eth-amount" />
+                <button type="button" class="remove-row"><i class="fas fa-times"></i></button>
+              </div>
+            </div>
+            <button type="button" id="addEthRecipientBtn" class="add-row-btn">
+              <i class="fas fa-plus"></i> Add Recipient
+            </button>
+          </div>
+
+          <div class="csv-upload">
+            <p>Or upload a CSV file with addresses and amounts</p>
+            <input type="file" id="ethCsvUpload" accept=".csv" />
+            <label for="ethCsvUpload">Choose CSV File</label>
+            <p class="help-text">Format: address,amount (one per line)</p>
+          </div>
+
+          <div class="form-group">
+            <label>Total ETH to Send: <span id="ethTotal">0</span> ETH</label>
+          </div>
+
+          <button id="sendEthBtn" class="btn btn-primary" disabled>
+            <i class="fas fa-paper-plane"></i>
+            Send ETH
+          </button>
+
+          <div id="ethStatus" class="status" style="display: none;"></div>
+        </div>
+      </div>
+
+      <!-- Information Card -->
+      <div class="card" style="margin-top: 2rem;">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-info-circle"></i>
+            <span>How It Works</span>
+          </h2>
+        </div>
+
+        <div>
+          <ol style="padding-left: 1.5rem; margin-bottom: 1.5rem;">
+            <li style="margin-bottom: 0.75rem;">Connect your wallet using the button in the top right</li>
+            <li style="margin-bottom: 0.75rem;">Add recipient addresses and ETH amounts manually or upload a CSV file</li>
+            <li style="margin-bottom: 0.75rem;">Review the total ETH amount to be sent</li>
+            <li style="margin-bottom: 0.75rem;">Click "Send ETH" to execute the batch transaction</li>
+          </ol>
+          
+          <div class="status info" style="margin-top: 1rem;">
+            <p><strong>Note:</strong> Make sure you have enough ETH in your wallet to cover both the sending amounts and gas fees.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer style="background-color: var(--darker); border-top: 1px solid var(--light-gray);">
+    <div class="container">
+      <div class="footer-content" style="justify-content: center;">
+        <div class="logo">
+          <i class="fas fa-paper-plane"></i>
+          <span>MultiSender</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Ethers.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.2/papaparse.min.js"></script>
+  <!-- Common wallet functionality -->
+   <script src="js/wallet.js"></script>
+
+  <script>
+    // DOM Elements
+    const connectWalletBtn = document.getElementById('connectWalletBtn');
+    const ethWalletInfo = document.getElementById('ethWalletInfo');
+    const ethWalletAddressEl = document.getElementById('ethWalletAddress');
+    const sendEthBtn = document.getElementById('sendEthBtn');
+    const ethStatus = document.getElementById('ethStatus');
+    const ethRecipientsList = document.getElementById('ethRecipientsList');
+    const addEthRecipientBtn = document.getElementById('addEthRecipientBtn');
+    const ethCsvUpload = document.getElementById('ethCsvUpload');
+    const ethTotal = document.getElementById('ethTotal');
+
+    // Contract Configuration
+    const MULTISENDER_CONTRACT_ADDRESS = "0x5fbdb2315678afecb367f032d93f642f64180aa3"; // Hardhat default deployment address
+    const MULTISENDER_ABI = [
+      {
+        "inputs": [
+          { "internalType": "address[]", "name": "recipients", "type": "address[]" },
+          { "internalType": "uint256[]", "name": "amounts", "type": "uint256[]" }
+        ],
+        "name": "multisendEth",
+        "outputs": [],
+        "stateMutability": "payable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          { "internalType": "address", "name": "token", "type": "address" },
+          { "internalType": "address[]", "name": "recipients", "type": "address[]" },
+          { "internalType": "uint256[]", "name": "amounts", "type": "uint256[]" }
+        ],
+        "name": "multisendToken",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      }
+    ];
+
+    // Global variables
+    let provider, signer, multisenderContract;
+
+    // Connect wallet button event listener
+    connectWalletBtn.addEventListener('click', async () => {
+      const result = await connectWallet();
+      if (result) {
+        provider = result.provider;
+        signer = result.signer;
+        multisenderContract = new ethers.Contract(MULTISENDER_CONTRACT_ADDRESS, MULTISENDER_ABI, signer);
+        
+        const shortAddress = `${result.address.substring(0, 6)}...${result.address.substring(result.address.length - 4)}`;
+        ethWalletAddressEl.textContent = shortAddress;
+        
+        ethWalletInfo.style.display = 'block';
+        sendEthBtn.disabled = false;
+      }
+    });
+    
+    // Initialize wallet connection on page load
+    async function initializeWallet() {
+      if (localStorage.getItem('walletConnected') === 'true') {
+        try {
+          await ensureEthersLoaded();
+          provider = new ethers.providers.Web3Provider(window.ethereum);
+          signer = provider.getSigner();
+          multisenderContract = new ethers.Contract(MULTISENDER_CONTRACT_ADDRESS, MULTISENDER_ABI, signer);
+          
+          const address = await signer.getAddress();
+          const shortAddress = `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
+          ethWalletAddressEl.textContent = shortAddress;
+          
+          ethWalletInfo.style.display = 'block';
+          sendEthBtn.disabled = false;
+        } catch (error) {
+          console.error('Error initializing wallet:', error);
+          localStorage.removeItem('walletConnected');
+          localStorage.removeItem('walletAddress');
+        }
+      }
+    }
+    
+    // Initialize wallet on page load
+    document.addEventListener('DOMContentLoaded', initializeWallet);
+    
+    // Function to reset wallet connection UI
+    function resetWalletConnection() {
+      connectWalletBtn.innerHTML = '<i class="fas fa-wallet"></i><span>Connect Wallet</span>';
+      connectWalletBtn.classList.remove('connected');
+      ethWalletInfo.style.display = 'none';
+      sendEthBtn.disabled = true;
+      provider = null;
+      signer = null;
+      multisenderContract = null;
+    }
+    
+    // Function to update wallet info in UI
+    async function updateWalletInfo() {
+      if (signer) {
+        const address = await signer.getAddress();
+        const shortAddress = `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
+        ethWalletAddressEl.textContent = shortAddress;
+      }
+    }
+    
+    // Error handling for users without MetaMask
+    if (!window.ethereum) {
+        showStatus(ethStatus, 'MetaMask not detected. Please install MetaMask to use this application.', 'warning');
+    }
+
+
+    // Add recipient row functions
+    addEthRecipientBtn.addEventListener('click', () => {
+      const newRow = document.createElement('div');
+      newRow.className = 'input-row';
+      newRow.innerHTML = `
+        <input type="text" placeholder="Recipient Address" class="eth-address" />
+        <input type="number" placeholder="Amount in ETH" step="0.0001" min="0" class="eth-amount" />
+        <button type="button" class="remove-row"><i class="fas fa-times"></i></button>
+      `;
+      ethRecipientsList.appendChild(newRow);
+      
+      // Add event listener to the new remove button
+      newRow.querySelector('.remove-row').addEventListener('click', function() {
+        ethRecipientsList.removeChild(newRow);
+        updateEthTotal();
+      });
+      
+      // Add event listeners to update total
+      newRow.querySelector('.eth-amount').addEventListener('input', updateEthTotal);
+    });
+
+    // Update ETH total function
+    function updateEthTotal() {
+      const amountInputs = document.querySelectorAll('.eth-amount');
+      let total = 0;
+      
+      amountInputs.forEach(input => {
+        if (input.value) {
+          total += parseFloat(input.value);
+        }
+      });
+      
+      ethTotal.textContent = total.toFixed(4);
+    }
+    
+    // Show status message function
+    function showStatus(element, message, type) {
+      // Replace newlines with <br> tags for proper HTML display
+      const formattedMessage = message.replace(/\n/g, '<br>');
+      element.innerHTML = formattedMessage;
+      element.className = 'status ' + type;
+      element.style.display = 'block';
+      
+      // Auto-hide success messages after 5 seconds
+      if (type === 'success') {
+        setTimeout(() => {
+          element.style.display = 'none';
+        }, 5000);
+      }
+    }
+    
+    // Add event listeners to initial amount inputs
+    document.querySelectorAll('.eth-amount').forEach(input => {
+      input.addEventListener('input', updateEthTotal);
+    });
+    
+    // Add event listeners to initial remove buttons
+    document.querySelectorAll('.remove-row').forEach(button => {
+      button.addEventListener('click', function() {
+        this.closest('.input-row').remove();
+        updateEthTotal();
+      });
+    });
+    
+    // CSV file upload handling
+    ethCsvUpload.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const contents = e.target.result;
+          const lines = contents.split('\n');
+          
+          // Clear existing rows except the first one
+          while (ethRecipientsList.children.length > 1) {
+            ethRecipientsList.removeChild(ethRecipientsList.lastChild);
+          }
+          
+          // Reset the first row
+          const firstRow = ethRecipientsList.children[0];
+          firstRow.querySelector('.eth-address').value = '';
+          firstRow.querySelector('.eth-amount').value = '';
+          
+          // Process each line from CSV
+          let validLines = 0;
+          
+          lines.forEach((line, index) => {
+            if (line.trim() === '') return;
+            
+            // Handle different CSV formats (comma or semicolon separated)
+            let address, amount;
+            
+            // First try to parse as comma separated
+            if (line.includes(',')) {
+              const parts = line.split(',');
+              // Ensure we have at least two parts (address and amount)
+              if (parts.length >= 2) {
+                address = parts[0].trim();
+                amount = parts[1].trim();
+              }
+            } 
+            // Then try semicolon separated
+            else if (line.includes(';')) {
+              const parts = line.split(';');
+              // Ensure we have at least two parts (address and amount)
+              if (parts.length >= 2) {
+                address = parts[0].trim();
+                amount = parts[1].trim();
+              }
+            } 
+            // Try tab separated
+            else if (line.includes('\t')) {
+              const parts = line.split('\t');
+              // Ensure we have at least two parts (address and amount)
+              if (parts.length >= 2) {
+                address = parts[0].trim();
+                amount = parts[1].trim();
+              }
+            }
+            // Try space separated (for simple formats)
+            else if (line.includes(' ')) {
+              const parts = line.split(/\s+/);
+              // Ensure we have at least two parts (address and amount)
+              if (parts.length >= 2) {
+                address = parts[0].trim();
+                amount = parts[parts.length - 1].trim(); // Take the last part as amount
+              }
+            }
+            else {
+              console.error('Invalid CSV format for line:', line);
+              return;
+            }
+            
+            // Skip if address or amount is missing or invalid
+            if (!address || !amount) {
+              console.error('Missing address or amount in line:', line);
+              return;
+            }
+            
+            // Validate Ethereum address format (basic check)
+            if (!address.startsWith('0x') || address.length !== 42) {
+              console.error('Invalid Ethereum address format:', address);
+              return;
+            }
+            
+            // Validate amount is a number
+            if (isNaN(parseFloat(amount))) {
+              console.error('Invalid amount (not a number):', amount);
+              return;
+            }
+            
+            if (validLines === 0) {
+              // Use the first row
+              firstRow.querySelector('.eth-address').value = address;
+              firstRow.querySelector('.eth-amount').value = amount;
+            } else {
+              // Add new rows for the rest
+              addEthRecipientBtn.click();
+              const newRow = ethRecipientsList.lastChild;
+              newRow.querySelector('.eth-address').value = address;
+              newRow.querySelector('.eth-amount').value = amount;
+            }
+            
+            validLines++;
+          });
+          
+          // Show status message
+          if (validLines > 0) {
+            showStatus(ethStatus, `Successfully loaded ${validLines} recipients from CSV file.`, 'success');
+          } else {
+            showStatus(ethStatus, 'No valid data found in CSV file. Please check the format (address,amount).', 'warning');
+          }
+          
+          updateEthTotal();
+        };
+        reader.readAsText(file);
+      }
+    });
+    
+    // Send ETH function
+    sendEthBtn.addEventListener('click', async () => {
+      try {
+        // Validate inputs
+        const addressInputs = document.querySelectorAll('.eth-address');
+        const amountInputs = document.querySelectorAll('.eth-amount');
+        
+        if (addressInputs.length === 0) {
+          throw new Error('Please add at least one recipient');
+        }
+        
+        const recipients = [];
+        const amounts = [];
+        let totalAmount = ethers.BigNumber.from(0);
+        
+        for (let i = 0; i < addressInputs.length; i++) {
+          const address = addressInputs[i].value.trim();
+          const amount = amountInputs[i].value.trim();
+          
+          if (!address || !amount) {
+            throw new Error('Please fill in all address and amount fields');
+          }
+          
+          if (!ethers.utils.isAddress(address)) {
+            throw new Error(`Invalid Ethereum address: ${address}`);
+          }
+          
+          recipients.push(address);
+          
+          try {
+            // Convert ETH to Wei using BigNumber to avoid precision issues
+            const amountWei = ethers.utils.parseEther(amount);
+            amounts.push(amountWei);
+            totalAmount = totalAmount.add(amountWei);
+          } catch (error) {
+            throw new Error(`Invalid amount format for ${address}: ${amount}. Use proper decimal format (e.g., 0.1)`);
+          }
+        }
+        
+        // Log for debugging
+        console.log('Total ETH amount (Wei):', totalAmount.toString());
+        console.log('Recipients:', recipients);
+        console.log('Amounts (Wei):', amounts.map(a => a.toString()));
+        
+        // Show pending status
+        showStatus(ethStatus, 'Transaction pending...', 'info');
+        
+        // Send transaction - use the BigNumber directly
+        const tx = await multisenderContract.multisendEth(recipients, amounts, {
+          value: totalAmount
+        });
+        
+        showStatus(ethStatus, 'Transaction submitted. Waiting for confirmation...', 'info');
+        
+        // Wait for confirmation
+        const receipt = await tx.wait();
+        
+        showStatus(
+          ethStatus,
+          `Success! Transaction confirmed in block ${receipt.blockNumber}.\nTransaction hash: ${receipt.transactionHash}`,
+          'success'
+        );
+      } catch (error) {
+        showStatus(ethStatus, `Error: ${error.message}`, 'error');
+      }
+    });
+    
+    // Helper functions
+    
+    function resetWalletConnection() {
+      connectWalletBtn.innerHTML = '<i class="fas fa-wallet"></i><span>Connect Wallet</span>';
+      connectWalletBtn.classList.remove('connected');
+      ethWalletInfo.style.display = 'none';
+      sendEthBtn.disabled = true;
+    }
+    
+    async function updateWalletInfo() {
+      const address = await signer.getAddress();
+      const shortAddress = `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
+      ethWalletAddressEl.textContent = shortAddress;
+    }
+    
+    // Create background particles
+    function createParticles() {
+      // Particle creation logic will go here
+    }
+    
+    // Add token recipient row
+    addTokenRowBtn.addEventListener('click', function() {
+      const newRow = document.createElement('div');
+      newRow.className = 'input-row';
+      newRow.innerHTML = `
+        <input type="text" placeholder="Recipient Address" class="token-address" />
+        <input type="number" placeholder="Amount" step="1" min="0" class="token-amount" />
+        <button type="button" class="remove-row"><i class="fas fa-times"></i></button>
+      `;
+      tokenRecipientsList.appendChild(newRow);
+      
+      // Add event listener to the new remove button
+      newRow.querySelector('.remove-row').addEventListener('click', function() {
+        tokenRecipientsList.removeChild(newRow);
+        updateTokenTotal();
+      });
+      
+      // Add event listeners to update total
+      newRow.querySelector('.token-amount').addEventListener('input', updateTokenTotal);
+    });
+
+    // Add event listeners to initial remove buttons
+    document.querySelectorAll('.remove-row').forEach(button => {
+      button.addEventListener('click', function() {
+        const row = this.parentElement;
+        row.parentElement.removeChild(row);
+        if (row.querySelector('.eth-amount')) {
+          updateEthTotal();
+        } else {
+          updateTokenTotal();
+        }
+      });
+    });
+
+    // Add event listeners to initial amount inputs
+    document.querySelectorAll('.eth-amount').forEach(input => {
+      input.addEventListener('input', updateEthTotal);
+    });
+
+    document.querySelectorAll('.token-amount').forEach(input => {
+      input.addEventListener('input', updateTokenTotal);
+    });
+
+    // CSV Upload handlers
+    // Note: We've already defined the ethCsvUpload handler above
+    tokenCsvUpload.addEventListener('change', handleTokenCsvUpload);
+
+    function handleEthCsvUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const contents = e.target.result;
+          const lines = contents.split('\n');
+          
+          // Clear existing rows except the first one
+          while (ethRecipientsList.children.length > 1) {
+            ethRecipientsList.removeChild(ethRecipientsList.lastChild);
+          }
+          
+          // Reset the first row
+          const firstRow = ethRecipientsList.children[0];
+          firstRow.querySelector('.eth-address').value = '';
+          firstRow.querySelector('.eth-amount').value = '';
+          
+          // Process each line
+          lines.forEach((line, index) => {
+            if (!line.trim()) return;
+            
+            const [address, amount] = line.split(',').map(item => item.trim());
+            
+            if (index === 0) {
+              // Use the first row
+              firstRow.querySelector('.eth-address').value = address;
+              firstRow.querySelector('.eth-amount').value = amount;
+            } else {
+              // Add new rows for the rest
+              addEthRecipientBtn.click();
+              const newRow = ethRecipientsList.lastChild;
+              newRow.querySelector('.eth-address').value = address;
+              newRow.querySelector('.eth-amount').value = amount;
+            }
+          });
+          
+          updateEthTotal();
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    function handleTokenCsvUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const contents = e.target.result;
+          const lines = contents.split('\n');
+          
+          // Clear existing rows except the first one
+          while (tokenRecipientsList.children.length > 1) {
+            tokenRecipientsList.removeChild(tokenRecipientsList.lastChild);
+          }
+          
+          // Reset the first row
+          const firstRow = tokenRecipientsList.children[0];
+          firstRow.querySelector('.token-address').value = '';
+          firstRow.querySelector('.token-amount').value = '';
+          
+          // Process each line from CSV
+          let validLines = 0;
+          
+          lines.forEach((line, index) => {
+            if (line.trim() === '') return;
+            
+            // Handle different CSV formats (comma or semicolon separated)
+            let address, amount;
+            
+            // First try to parse as comma separated
+            if (line.includes(',')) {
+              const parts = line.split(',');
+              // Ensure we have at least two parts (address and amount)
+              if (parts.length >= 2) {
+                address = parts[0].trim();
+                amount = parts[1].trim();
+              }
+            } 
+            // Then try semicolon separated
+            else if (line.includes(';')) {
+              const parts = line.split(';');
+              // Ensure we have at least two parts (address and amount)
+              if (parts.length >= 2) {
+                address = parts[0].trim();
+                amount = parts[1].trim();
+              }
+            } 
+            // Try tab separated
+            else if (line.includes('\t')) {
+              const parts = line.split('\t');
+              // Ensure we have at least two parts (address and amount)
+              if (parts.length >= 2) {
+                address = parts[0].trim();
+                amount = parts[1].trim();
+              }
+            }
+            // Try space separated (for simple formats)
+            else if (line.includes(' ')) {
+              const parts = line.split(/\s+/);
+              // Ensure we have at least two parts (address and amount)
+              if (parts.length >= 2) {
+                address = parts[0].trim();
+                amount = parts[parts.length - 1].trim(); // Take the last part as amount
+              }
+            }
+            else {
+              console.error('Invalid CSV format for line:', line);
+              return;
+            }
+            
+            // Skip if address or amount is missing or invalid
+            if (!address || !amount) {
+              console.error('Missing address or amount in line:', line);
+              return;
+            }
+            
+            // Validate Ethereum address format (basic check)
+            if (!address.startsWith('0x') || address.length !== 42) {
+              console.error('Invalid Ethereum address format:', address);
+              return;
+            }
+            
+            // Validate amount is a number
+            if (isNaN(parseFloat(amount))) {
+              console.error('Invalid amount (not a number):', amount);
+              return;
+            }
+            
+            if (validLines === 0) {
+              // Use the first row
+              firstRow.querySelector('.token-address').value = address;
+              firstRow.querySelector('.token-amount').value = amount;
+            } else {
+              // Add new rows for the rest
+              addTokenRecipientBtn.click();
+              const newRow = tokenRecipientsList.lastChild;
+              newRow.querySelector('.token-address').value = address;
+              newRow.querySelector('.token-amount').value = amount;
+            }
+            
+            validLines++;
+          });
+          
+          // Show status message
+          if (validLines > 0) {
+            showStatus(tokenStatus, `Successfully loaded ${validLines} recipients from CSV file.`, 'success');
+          } else {
+            showStatus(tokenStatus, 'No valid data found in CSV file. Please check the format (address,amount).', 'warning');
+          }
+          
+          updateTokenTotal();
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    // Update totals
+    function updateEthTotal() {
+      let total = 0;
+      document.querySelectorAll('.eth-amount').forEach(input => {
+        const value = parseFloat(input.value) || 0;
+        total += value;
+      });
+      ethTotal.textContent = total.toFixed(4);
+    }
+
+    function updateTokenTotal() {
+      let total = 0;
+      document.querySelectorAll('.token-amount').forEach(input => {
+        const value = parseFloat(input.value) || 0;
+        total += value;
+      });
+      tokenTotal.textContent = total;
+    }
+
+    // Send ETH
+    sendEthBtn.addEventListener('click', async () => {
+      if (!signer) {
+        showStatus(ethStatus, 'Please connect your wallet first.', 'warning');
+        return;
+      }
+
+      const addressInputs = document.querySelectorAll('.eth-address');
+      const amountInputs = document.querySelectorAll('.eth-amount');
+      
+      if (addressInputs.length === 0) {
+        showStatus(ethStatus, 'Please add at least one recipient.', 'warning');
+        return;
+      }
+
+      try {
+        showStatus(ethStatus, 'Processing transaction...', 'info');
+        
+        // Parse recipients and amounts
+        const recipients = [];
+        const amounts = [];
+        let totalAmount = ethers.BigNumber.from(0);
+        
+        for (let i = 0; i < addressInputs.length; i++) {
+          const address = addressInputs[i].value.trim();
+          const amountStr = amountInputs[i].value.trim();
+          
+          if (!address || !amountStr) {
+            showStatus(ethStatus, 'Please fill in all address and amount fields.', 'warning');
+            return;
+          }
+          
+          if (!ethers.utils.isAddress(address)) {
+            showStatus(ethStatus, `Invalid address: ${address}`, 'error');
+            return;
+          }
+          
+          try {
+            // Ensure we're using proper decimal handling
+            const amount = ethers.utils.parseEther(amountStr);
+            totalAmount = totalAmount.add(amount);
+            
+            recipients.push(address);
+            amounts.push(amount);
+          } catch (error) {
+            showStatus(ethStatus, `Invalid amount format for ${address}: ${amountStr}. Use proper decimal format (e.g., 0.1)`, 'error');
+            return;
+          }
+        }
+        
+        // Log the total amount for debugging
+        console.log('Total ETH amount (Wei):', totalAmount.toString());
+        console.log('Recipients:', recipients);
+        console.log('Amounts (Wei):', amounts.map(a => a.toString()));
+        
+        // Call multisendEth function
+        const tx = await multisenderContract.multisendEth(recipients, amounts, {
+          value: totalAmount
+        });
+        
+        showStatus(ethStatus, `Transaction submitted!
+Hash: ${tx.hash}`, 'info');
+        
+        // Wait for transaction to be mined
+        await tx.wait();
+        showStatus(ethStatus, 'Transaction confirmed! ETH sent successfully.', 'success');
+        
+      } catch (error) {
+        console.error('Error sending ETH:', error);
+        showStatus(ethStatus, `Error: ${error.message}`, 'error');
+      }
+    });
+
+    // Send Tokens
+    sendTokenBtn.addEventListener('click', async () => {
+      if (!signer) {
+        showStatus(tokenStatus, 'Please connect your wallet first.', 'warning');
+        return;
+      }
+
+      const tokenAddress = document.getElementById('tokenAddress').value.trim();
+      if (!tokenAddress || !ethers.utils.isAddress(tokenAddress)) {
+        showStatus(tokenStatus, 'Please enter a valid token contract address.', 'warning');
+        return;
+      }
+
+      const addressInputs = document.querySelectorAll('.token-address');
+      const amountInputs = document.querySelectorAll('.token-amount');
+      
+      if (addressInputs.length === 0) {
+        showStatus(tokenStatus, 'Please add at least one recipient.', 'warning');
+        return;
+      }
+
+      try {
+        showStatus(tokenStatus, 'Processing transaction...', 'info');
+        
+        // Create ERC20 token contract instance
+        const tokenContract = new ethers.Contract(
+          tokenAddress,
+          ['function approve(address spender, uint256 amount) public returns (bool)', 'function decimals() view returns (uint8)'],
+          signer
+        );
+        
+        // Get token decimals
+        let decimals;
+        try {
+          decimals = await tokenContract.decimals();
+        } catch (error) {
+          decimals = 18; // Default to 18 if decimals() function is not available
+        }
+        
+        // Parse recipients and amounts
+        const recipients = [];
+        const amounts = [];
+        let totalAmount = ethers.BigNumber.from(0);
+        
+        for (let i = 0; i < addressInputs.length; i++) {
+          const address = addressInputs[i].value.trim();
+          const amountStr = amountInputs[i].value.trim();
+          
+          if (!address || !amountStr) {
+            showStatus(tokenStatus, 'Please fill in all address and amount fields.', 'warning');
+            return;
+          }
+          
+          if (!ethers.utils.isAddress(address)) {
+            showStatus(tokenStatus, `Invalid address: ${address}`, 'error');
+            return;
+          }
+          
+          const amount = ethers.utils.parseUnits(amountStr, decimals);
+          totalAmount = totalAmount.add(amount);
+          
+          recipients.push(address);
+          amounts.push(amount);
+        }
+        
+        // Approve tokens for multisender contract
+        showStatus(tokenStatus, 'Approving tokens...', 'info');
+        const approveTx = await tokenContract.approve(MULTISENDER_CONTRACT_ADDRESS, totalAmount);
+        await approveTx.wait();
+        
+        // Call multisendToken function
+        showStatus(tokenStatus, 'Sending tokens...', 'info');
+        const tx = await multisenderContract.multisendToken(tokenAddress, recipients, amounts);
+        
+        showStatus(tokenStatus, `Transaction submitted!
+Hash: ${tx.hash}`, 'info');
+        
+        // Wait for transaction to be mined
+        await tx.wait();
+        showStatus(tokenStatus, 'Transaction confirmed! Tokens sent successfully.', 'success');
+        
+      } catch (error) {
+        console.error('Error sending tokens:', error);
+        showStatus(tokenStatus, `Error: ${error.message}`, 'error');
+      }
+    });
+
+    // Helper Functions
+    function resetWalletConnection() {
+      connectWalletBtn.innerHTML = '<i class="fas fa-wallet"></i><span>Connect Wallet</span>';
+      connectWalletBtn.classList.remove('connected');
+      ethWalletInfo.style.display = 'none';
+      tokenWalletInfo.style.display = 'none';
+      sendEthBtn.disabled = true;
+      sendTokenBtn.disabled = true;
+      provider = null;
+      signer = null;
+      multisenderContract = null;
+    }
+
+    async function updateWalletInfo() {
+      if (signer) {
+        const address = await signer.getAddress();
+        const shortAddress = `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
+        ethWalletAddressEl.textContent = shortAddress;
+        tokenWalletAddressEl.textContent = shortAddress;
+      }
+    }
+
+    // Initialize particles for background effect
+    function createParticles() {
+      const particlesContainer = document.createElement('div');
+      particlesContainer.className = 'particles';
+      document.body.appendChild(particlesContainer);
+
+      for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.top = `${Math.random() * 100}%`;
+        particle.style.animationDuration = `${6 + Math.random() * 10}s`;
+        particle.style.animationDelay = `${Math.random() * 5}s`;
+        particlesContainer.appendChild(particle);
+      }
+
+      // Add glowing orbs
+      const orb1 = document.createElement('div');
+      orb1.className = 'glow-orb glow-orb-1';
+      document.body.appendChild(orb1);
+
+      const orb2 = document.createElement('div');
+      orb2.className = 'glow-orb glow-orb-2';
+      document.body.appendChild(orb2);
+    }
+
+    // Initialize the app
+    createParticles();
+    
+    // Add footer with centered MultiSender text
+    const footer = document.createElement('footer');
+    footer.innerHTML = `
+      <div class="container">
+        <div class="footer-content" style="justify-content: center;">
+          <div class="logo">
+            <i class="fas fa-paper-plane"></i>
+            <span>MultiSender</span>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(footer);
+  </script>
+</body>
+</html>

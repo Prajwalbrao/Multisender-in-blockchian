@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MultiSender Project Launcher</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --secondary: #10b981;
+      --dark: #1e293b;
+      --darker: #0f172a;
+      --darkest: #020617;
+      --light: #f8fafc;
+      --gray: #64748b;
+      --light-gray: #334155;
+    }
+    
+    body {
+      background: var(--darkest);
+      color: var(--light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+      background-color: var(--darker);
+      border-radius: 10px;
+      padding: 2rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 1.5rem;
+      font-size: 2.5rem;
+    }
+
+    h2 {
+      color: var(--secondary);
+      margin-top: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    p {
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+
+    .methods {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .method-card {
+      background-color: var(--dark);
+      border-radius: 8px;
+      padding: 1.5rem;
+      transition: transform 0.3s ease;
+    }
+
+    .method-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .method-card h3 {
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .code-block {
+      background-color: var(--darkest);
+      padding: 1rem;
+      border-radius: 5px;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+
+    .code-block code {
+      color: var(--light);
+      font-family: monospace;
+    }
+
+    .footer {
+      margin-top: 3rem;
+      text-align: center;
+      color: var(--gray);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>MultiSender Project Launcher</h1>
+    
+    <p>Welcome to the MultiSender blockchain application! This launcher provides you with different ways to run the project.</p>
+    
+    <h2>About the Project</h2>
+    <p>MultiSender is a blockchain application that allows users to send ETH to multiple addresses in a single transaction. It features a user-friendly web interface with wallet connection persistence across pages.</p>
+    
+    <h2>Launch Methods</h2>
+    <div class="methods">
+      <div class="method-card">
+        <h3>Method 1: npm start</h3>
+        <p>The recommended way to run the project. This will install dependencies, start a Hardhat node, deploy the contract, and start the web server automatically.</p>
+        <div class="code-block">
+          <code>npm start</code>
+        </div>
+        <a href="#" class="btn" onclick="runNpmStart(); return false;">Launch with npm start</a>
+      </div>
+      
+      <div class="method-card">
+        <h3>Method 2: Batch File</h3>
+        <p>Run all the necessary commands in sequence using the provided batch file.</p>
+        <div class="code-block">
+          <code>.\run.bat</code>
+        </div>
+        <a href="#" class="btn" onclick="runBatchFile(); return false;">Launch with batch file</a>
+      </div>
+      
+      <div class="method-card">
+        <h3>Method 3: Manual Setup</h3>
+        <p>Follow the detailed instructions for manual setup.</p>
+        <a href="SETUP_AND_RUN.md" class="btn" target="_blank">View Instructions</a>
+      </div>
+    </div>
+    
+    <h2>Requirements</h2>
+    <p>Before running the project, make sure you have the following installed:</p>
+    <ul style="margin-left: 2rem; margin-bottom: 1rem;">
+      <li>Node.js (v14 or later)</li>
+      <li>npm</li>
+      <li>MetaMask browser extension</li>
+    </ul>
+    
+    <div class="footer">
+      <p>MultiSender Blockchain Application</p>
+    </div>
+  </div>
+  
+  <script>
+    function runNpmStart() {
+      if (confirm('This will open a new terminal window and run "npm start". Continue?')) {
+        window.open('', '_blank');
+        // In a real environment, this would trigger the npm start command
+        alert('In a real environment, this would start the application using npm start. Please run the command manually in your terminal.');
+      }
+    }
+    
+    function runBatchFile() {
+      if (confirm('This will run the batch file to start the application. Continue?')) {
+        window.open('', '_blank');
+        // In a real environment, this would trigger the batch file
+        alert('In a real environment, this would start the application using the batch file. Please run the batch file manually.');
+      }
+    }
+  </script>
+</body>
+</html>
